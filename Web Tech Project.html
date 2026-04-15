@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EV Charging Station Booking System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+
+ 
+  background: url("EV.png") 
+            no-repeat left center/cover;
+
+  color: white;
+}
+
+.overlay {
+  min-height: 100vh;
+  background: rgba(0,0,0,0.6);
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #13e1b8;
+   font-size: 60px;
+}
+
+.card {
+  background: rgba(255,255,255,0.08);
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  background: #00ffcc;
+  color: black;
+  border: none;
+  padding: 12px;
+  margin-top: 15px;
+  width: 100%;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00ccaa;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 18px;
+}
+
+.slot-box {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.slot {
+  padding: 10px;
+  background: #444;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.slot.selected {
+  background: #00ffcc;
+  color: black;
+}
+
+#receipt {
+  display: none;
+  background: white;
+  color: black;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+th {
+  background: #00ffcc;
+}
+
+.download-btn {
+  background: #243B55;
+  color: white;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+<div class="container">
+
+<h1>⚡ EV Charging Station Booking System</h1>
+
+<div class="card">
+
+<input type="text" id="name" placeholder="Customer Name">
+<input type="text" id="car" placeholder="Car Model">
+<input type="text" id="contact" maxlength="10" placeholder="Enter 10-digit number">
+
+<select id="location">
+<option>Delhi</option>
+<option>Mumbai</option>
+<option>Pune</option>
+<option>Banglore</option>
+<option>Chennai</option>
+<option>Thane</option>
+<option>Dadar</option>
+<option>Hydrabad</option>
+<option>Surat</option>
+<option>Rajkot</option>
+<option>PCMC</option>
+ <option value="other">Others</option>
+</select>
+
+<select id="socket">
+<option value="slow">Slow Charger</option>
+<option value="fast">Fast Charger</option>
+</select>
+
+<input type="number" id="battery" placeholder="Current Battery (%)">
+<input type="number" id="target" placeholder="Charge upto (%)">
+
+<button onclick="calculate()">Calculate Time & Cost</button>
+
+<div class="result" id="result"></div>
+
+<h3>Select Slot:</h3>
+<div class="slot-box" id="slots"></div>
+
+<button onclick="book()">Book Slot</button>
+
+</div>
+
+<div id="receipt"></div>
+
+</div>
+</div>
+
+<script>
+let selectedSlot = "";
+let receiptContent = "";
+
+function generateSlots() {
+  let slotBox = document.getElementById("slots");
+  slotBox.innerHTML = "";
+
+  let times = ["9AM","10AM","11AM","12PM","1PM","2PM","3PM"];
+
+  times.forEach(time => {
+    let div = document.createElement("div");
+    div.classList.add("slot");
+    div.innerText = time;
+
+    div.onclick = () => {
+      document.querySelectorAll(".slot").forEach(s => s.classList.remove("selected"));
+      div.classList.add("selected");
+      selectedSlot = time;
+    };
+
+    slotBox.appendChild(div);
+  });
+}
+
+generateSlots();
+
+function calculate() {
+  let battery = parseInt(document.getElementById("battery").value);
+  let target = parseInt(document.getElementById("target").value);
+  let socket = document.getElementById("socket").value;
+
+  if(target <= battery){
+    alert("Target must be greater than current battery");
+    return;
+  }
+
+  let diff = target - battery;
+
+  let time, cost;
+
+  if(socket === "fast"){
+    time = diff * 1;
+    cost = diff * 10;
+  } else {
+    time = diff * 2;
+    cost = diff * 5;
+  }
+
+  document.getElementById("result").innerHTML =
+    `⏱ Time: ${time} mins <br> 💰 Cost: ₹${cost}`;
+}
+
+function book() {
+  let name = document.getElementById("name").value;
+  let car = document.getElementById("car").value;
+  let contact = document.getElementById("contact").value;
+  let socket = document.getElementById("socket").value;
+
+  if(!selectedSlot){
+    alert("Please select a slot");
+    return;
+  }
+
+  let resultText = document.getElementById("result").innerText;
+
+  receiptContent = `
+    <h2 style="text-align:center;">Charging Receipt</h2>
+    <table>
+      <tr><th>Field</th><th>Details</th></tr>
+      <tr><td>Name</td><td>${name}</td></tr>
+      <tr><td>Car Model</td><td>${car}</td></tr>
+      <tr><td>Contact</td><td>${contact}</td></tr>
+      <tr><td>Socket Type</td><td>${socket}</td></tr>
+      <tr><td>Slot</td><td>${selectedSlot}</td></tr>
+      <tr><td>Time & Cost</td><td>${resultText}</td></tr>
+    </table>
+
+    <button class="download-btn" onclick="downloadReceipt()">Download Receipt</button>
+  `;
+
+  let receiptDiv = document.getElementById("receipt");
+  receiptDiv.style.display = "block";
+  receiptDiv.innerHTML = receiptContent;
+}
+
+function downloadReceipt() {
+  let blob = new Blob([receiptContent], { type: "text/html" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "EV_Receipt.html";
+  link.click();
+}
+</script>
+
+</body>
+</html>
+
+
+
